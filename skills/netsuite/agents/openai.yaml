@@ -1,0 +1,4 @@
+interface:
+  display_name: "NetSuite CLI"
+  short_description: "Use the pp-netsuite CLI safely."
+  default_prompt: "Use the NetSuite CLI to inspect configuration, discover metadata, and run bounded read-only SuiteQL."
