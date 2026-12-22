@@ -1,46 +1,7 @@
-# SuiteQL Patterns
+# SuiteQL traps
 
-## Metadata Discovery
-
-```bash
-netsuite records --filter customer --format json
-netsuite columns customer --format json
-```
-
-## Bounded Lookup
-
-```sql
-SELECT id, tranid, trandate
-FROM transaction
-WHERE ROWNUM <= 25
-ORDER BY trandate DESC
-```
-
-## Date Predicate
-
-```sql
-SELECT id, tranid, trandate
-FROM transaction
-WHERE trandate >= TO_DATE('2026-06-01', 'YYYY-MM-DD')
-  AND trandate <= TO_DATE('2026-06-28', 'YYYY-MM-DD')
-  AND ROWNUM <= 1000
-```
-
-## Aggregation
-
-```sql
-SELECT entity, SUM(NVL(foreignamount, 0)) AS total_foreign_amount
-FROM transactionline
-WHERE ROWNUM <= 1000
-GROUP BY entity
-```
-
-## Agent Output
-
-Prefer:
-
-```bash
-netsuite query --file query.suiteql --fields id,tranid,total --format ndjson
-```
-
-Use CSV only when the next step is a spreadsheet or durable file handoff.
+- `ROWNUM` filters before `ORDER BY` and `GROUP BY` at the same level. For top N, sort in a subquery and apply `ROWNUM` outside, or use `--limit`. Never put `ROWNUM` beside an aggregate.
+- Write dates as `TO_DATE('2026-06-01', 'YYYY-MM-DD')` and wrap nullable amounts in `NVL`.
+- `BUILTIN.DF(x)` in a grouped query must appear in the `GROUP BY` as the same expression.
+- For financial analysis, confirm posting, approval status, subsidiary, period and currency rules for the account first.
+- Some SuiteQL tables are not REST record types. Use the NetSuite Records Browser for those.
